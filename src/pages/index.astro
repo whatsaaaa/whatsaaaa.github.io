@@ -6,9 +6,10 @@ import PromptLink from '../components/PromptLink.astro';
 import State from '../components/State.astro';
 import Base from '../layouts/Base.astro';
 import { getProjects } from '../lib/content';
-import { siteName } from '../lib/site';
+import { email, siteName } from '../lib/site';
 
-const featured = (await getProjects()).filter((p) => p.data.featured);
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
 const stack = [
   'C#',
   '.NET',
@@ -46,6 +47,9 @@ const stack = [
         The handle is a long, drawn-out shout from a movie I watched as a kid.
         It stuck.
       </p>
+      <p>
+        Say hi at <a href={`mailto:${email}`}>{email}</a>.
+      </p>
     </div>
     <h2 class="ws-prompt" id="stack">
       cat stack.txt
@@ -70,9 +74,12 @@ const stack = [
         </Entry>
       ))}
     </Listing>
-    <PromptLink href="/projects/" comment="all projects">
-      cd ~/projects
-    </PromptLink>
+    {/* the projects page lists no more than home does when every project is featured */}
+    {featured.length < projects.length && (
+      <PromptLink href="/projects/" comment="all projects">
+        cd ~/projects
+      </PromptLink>
+    )}
   </section>
 </Base>
 
@@ -119,6 +126,14 @@ const stack = [
   }
 
   @media (width < 64rem) {
+    /*
+     * The panes are stacked, and the bio keeps a line short enough to read: about 65
+     * characters, as the zero that sets a ch is wider than the face's average letter.
+     */
+    .ws-output {
+      max-width: 52ch;
+    }
+
     .who {
       gap: var(--ws-space-14);
     }

@@ -1,6 +1,6 @@
 ---
 import Ghost from './Ghost.astro';
-import { github, sections, siteName, type Section } from '../lib/site';
+import { email, github, sections, siteName, type Section } from '../lib/site';
 
 interface Props {
   /** The section the page is in. Its tab is the current one, on its detail pages too. */
@@ -30,8 +30,29 @@ const { section } = Astro.props;
     </ul>
   </nav>
   <div class="ws-tab-bar__end">
+    <a class="ws-arrow" href={`mailto:${email}`}>
+      <span class="address">{email}</span>
+      <span class="word">mail</span>
+    </a>
     <a class="ws-arrow" href={github}>
       github
     </a>
   </div>
 </header>
+
+<style>
+  .word {
+    display: none;
+  }
+
+  /* On a phone the address has no room beside the brand, and the link says what it is. */
+  @media (width < 40rem) {
+    .address {
+      display: none;
+    }
+
+    .word {
+      display: inline;
+    }
+  }
+</style>

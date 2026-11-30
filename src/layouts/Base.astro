@@ -72,7 +72,7 @@ const socialCard = new URL('/social-card.png', Astro.site);
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <div class="ws-term window">
+    <div class={`ws-term window window--${layout}`}>
       <TabBar section={section} />
       {layout === 'panes' ? (
         <main id="main" class="panes">

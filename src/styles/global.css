@@ -10,9 +10,9 @@ body {
   padding: var(--ws-space-20);
 }
 
-/* On a wide screen the window fills it, and its content scrolls inside it. */
+/* The window fills the screen at least, and grows with a page that is longer. */
 .window {
-  height: calc(100dvh - 2 * var(--ws-space-20));
+  min-height: calc(100dvh - 2 * var(--ws-space-20));
   max-width: var(--ws-size-frame);
   margin-inline: auto;
 }
@@ -21,7 +21,8 @@ body {
   position: absolute;
   top: var(--ws-space-8);
   left: var(--ws-space-8);
-  z-index: 1;
+  /* over the frame of a wide screen, which covers what is outside the window */
+  z-index: 3;
   padding: var(--ws-space-8) var(--ws-space-12);
   border-radius: var(--ws-radius-md);
   background: var(--ws-color-interactive);
@@ -57,11 +58,6 @@ body {
 }
 
 /* Every other page: one column, as wide as long-form text gets. */
-.page {
-  min-height: 0;
-  overflow: auto;
-}
-
 .column {
   max-width: var(--ws-size-content);
   margin-inline: auto;
@@ -73,14 +69,105 @@ body {
   margin-top: var(--ws-space-24);
 }
 
+@media (width >= 64rem) {
+  /* The home page's window is the screen, and its panes scroll inside it. */
+  .window--panes {
+    height: calc(100dvh - 2 * var(--ws-space-20));
+  }
+
+  /*
+   * Every other page scrolls as the document, so Space, Page Down and End work from the first
+   * load, and the bars of the window stick to the top and bottom of the screen. A bar sticks
+   * in its nearest scroller and inside its parent's box, so the window does not clip, which
+   * would make it a scroller, and lays out as a flex column: a grid item sticks only inside
+   * its own row. The frame below draws the window's edge, so its own border is left clear.
+   */
+  .window--page {
+    display: flex;
+    flex-direction: column;
+    /*
+     * It ends under the frame, by its border: a page whose height has a fraction of a pixel
+     * would end the scroll with the status line that fraction above the frame's edge.
+     */
+    margin-bottom: calc(-1 * var(--ws-border-width-thin));
+    border-color: transparent;
+    overflow: visible;
+  }
+
+  /* what the page stacks stays under the frame and the bars */
+  .window--page > .page {
+    flex: 1 0 auto;
+    isolation: isolate;
+  }
+
+  /* The bars round the window's corners themselves, as the window no longer clips them. */
+  .window--page > :is(.ws-tab-bar, .ws-status-line) {
+    position: sticky;
+    z-index: 2;
+  }
+
+  .window--page > .ws-tab-bar {
+    top: calc(var(--ws-space-20) + var(--ws-border-width-thin));
+    border-start-start-radius: calc(
+      var(--ws-radius-xl) - var(--ws-border-width-thin)
+    );
+    border-start-end-radius: calc(
+      var(--ws-radius-xl) - var(--ws-border-width-thin)
+    );
+  }
+
+  .window--page > .ws-status-line {
+    bottom: calc(var(--ws-space-20) + var(--ws-border-width-thin));
+    border-end-start-radius: calc(
+      var(--ws-radius-xl) - var(--ws-border-width-thin)
+    );
+    border-end-end-radius: calc(
+      var(--ws-radius-xl) - var(--ws-border-width-thin)
+    );
+  }
+
+  /*
+   * The frame: the window's edge and rounded corners, held where the window starts and ends
+   * when the page is at its top and at its end, with the page's background all around it, so
+   * what scrolls past the bars is hidden in the margin, as when the window was the screen.
+   */
+  .window--page::after {
+    content: '';
+    position: fixed;
+    z-index: 1;
+    inset-block: var(--ws-space-20);
+    inset-inline: max(var(--ws-space-20), (100% - var(--ws-size-frame)) / 2);
+    border: var(--ws-border-width-thin) solid var(--ws-color-border);
+    border-radius: var(--ws-radius-xl);
+    box-shadow: 0 0 0 100vmax var(--ws-color-bg);
+    pointer-events: none;
+  }
+
+  /* forced colors drop a shadow unless the frame keeps its own colors */
+  @media (forced-colors: active) {
+    .window--page::after {
+      border-color: canvastext;
+      box-shadow: 0 0 0 100vmax canvas;
+      forced-color-adjust: none;
+    }
+  }
+
+  /* what the focus or a link scrolls to stops clear of the bars */
+  :root:has(.window--page) {
+    scroll-padding-block: calc(
+        var(--ws-space-20) + var(--ws-size-tab-bar) + var(--ws-space-8)
+      )
+      calc(var(--ws-space-20) + var(--ws-size-status-line) + var(--ws-space-8));
+  }
+}
+
 @media (width < 64rem) {
   body {
     padding: var(--ws-space-12);
   }
 
-  /* on a phone the window grows with its content and the page scrolls */
+  /* on a phone the home page's window grows with its content too, and the page scrolls */
   .window {
-    height: auto;
     min-height: calc(100dvh - 2 * var(--ws-space-12));
   }
 
@@ -97,10 +184,6 @@ body {
   .pane + .pane {
     border-top: var(--ws-border-width-thin) solid var(--ws-color-border);
     border-left: 0;
-  }
-
-  .page {
-    overflow: visible;
   }
 
   .column {
