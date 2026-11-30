@@ -14,7 +14,7 @@ const ideas = await getIdeas();
   section="ideas"
   file="~/ideas"
 >
-  <Listing command="ls ~/ideas" count={ideas.length} level={1}>
+  <Listing command="ls ~/ideas" name="Ideas" count={ideas.length} level={1}>
     {ideas.map((idea) => (
       <Entry
         href={`/ideas/${idea.id}/`}

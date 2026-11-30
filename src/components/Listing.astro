@@ -1,21 +1,22 @@
 ---
 // What `ls` prints: the command as a heading, a count, and one Entry per item.
+import CommandHeading from './CommandHeading.astro';
+
 interface Props {
   /** The command whose output the list is, such as `ls ~/projects`. */
   command: string;
+  /** What the list is, for assistive technology, such as `Projects`. */
+  name: string;
   count: number;
   /** 1 when the list is the page, 2 when it is a section of one. */
   level?: 1 | 2;
   id?: string;
 }
 
-const { command, count, level = 2, id } = Astro.props;
-const Heading = level === 1 ? 'h1' : 'h2';
+const { command, name, count, level = 2, id } = Astro.props;
 ---
 
-<Heading class="ws-prompt" id={id}>
-  {command}
-</Heading>
+<CommandHeading command={command} name={name} level={level} id={id} />
 <p class="total">total {count}</p>
 <ol class="ls">
   <slot />
