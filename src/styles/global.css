@@ -72,6 +72,7 @@ body {
 }
 
 @media (width >= 64rem) {
+  /* every page keeps the room of a scrollbar, so the window stays put from page to page */
   :root {
     scrollbar-gutter: stable;
   }
@@ -149,6 +150,10 @@ body {
     pointer-events: none;
   }
 
+  /*
+   * The margins above and below the bars take the pointer, so a link scrolled under them is
+   * not hit where it cannot be seen: the whole screen, with the window's band cut out of it.
+   */
   .window--page::before {
     content: '';
     position: fixed;
