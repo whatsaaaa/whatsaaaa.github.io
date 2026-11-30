@@ -1,7 +1,9 @@
 /*
- * The design system draws the frame: the window, the tab bar, the status line and every
- * piece in them. This file only lays the window out on the screen and the pages inside it.
- * Colors, type and space all come from its tokens.
+ * The design system draws the window, the tab bar, the status line and every piece in them.
+ * This file lays the window out on the screen and the pages inside it. On a wide screen it
+ * also draws the frame of a single-column page itself: the window's edge, fixed to the screen,
+ * and the margin around it that hides what scrolls past the bars. Colors, type and space all
+ * come from the design system's tokens.
  */
 @import '@whatsaaaa/design-system/index.css';
 
@@ -70,6 +72,10 @@ body {
 }
 
 @media (width >= 64rem) {
+  :root {
+    scrollbar-gutter: stable;
+  }
+
   /* The home page's window is the screen, and its panes scroll inside it. */
   .window--panes {
     height: calc(100dvh - 2 * var(--ws-space-20));
@@ -141,6 +147,26 @@ body {
     border-radius: var(--ws-radius-xl);
     box-shadow: 0 0 0 100vmax var(--ws-color-bg);
     pointer-events: none;
+  }
+
+  .window--page::before {
+    content: '';
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    clip-path: polygon(
+      evenodd,
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 0,
+      0 calc(var(--ws-space-20) + var(--ws-border-width-thin)),
+      100% calc(var(--ws-space-20) + var(--ws-border-width-thin)),
+      100% calc(100% - var(--ws-space-20) - var(--ws-border-width-thin)),
+      0 calc(100% - var(--ws-space-20) - var(--ws-border-width-thin)),
+      0 calc(var(--ws-space-20) + var(--ws-border-width-thin))
+    );
   }
 
   /* forced colors drop a shadow unless the frame keeps its own colors */
