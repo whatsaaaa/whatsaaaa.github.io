@@ -15,7 +15,13 @@ const { command, name, level = 2, id } = Astro.props;
 const Heading = level === 1 ? 'h1' : 'h2';
 ---
 
-<Heading class="ws-prompt" id={id}>
+<Heading class="ws-prompt command" id={id}>
   <span class="ws-visually-hidden">{name}</span>
   <span aria-hidden="true">{command}</span>
 </Heading>
+
+<style>
+  .command {
+    position: relative;
+  }
+</style>
