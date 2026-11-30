@@ -15,7 +15,12 @@ const projects = await getProjects();
   section="projects"
   file="~/projects"
 >
-  <Listing command="ls ~/projects" count={projects.length} level={1}>
+  <Listing
+    command="ls ~/projects"
+    name="Projects"
+    count={projects.length}
+    level={1}
+  >
     {projects.map((project) => (
       <Entry
         href={`/projects/${project.id}/`}
